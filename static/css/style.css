@@ -12,6 +12,7 @@
     --paper-card: #ffffff;
     --accent: #1a472a;
     --accent-light: #e8f0eb;
+    --accent-vivid: #38a169;
     --accent-2: #c17f24;
     --accent-2-light: #fdf3e3;
     --danger: #c0392b;
@@ -134,16 +135,24 @@ a { color: inherit; text-decoration: none; }
 }
 
 .hero-badge {
-    display: inline-block;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
     background: var(--accent-light);
-    color: var(--accent);
-    font-size: 0.75rem;
+    color: var(--accent-vivid);
+    font-size: 0.85rem;
     font-weight: 600;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    padding: 0.35rem 0.85rem;
+    padding: 0.5rem 1rem;
     border-radius: 999px;
     margin-bottom: 1.5rem;
+}
+
+.hero-badge-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--accent-vivid);
+    flex-shrink: 0;
 }
 
 .hero-title {
@@ -158,6 +167,15 @@ a { color: inherit; text-decoration: none; }
 .hero-title em {
     font-style: italic;
     color: var(--accent);
+}
+
+.hero-title-alt {
+    font-family: var(--font-body);
+    font-weight: 600;
+}
+
+.hero-title-accent {
+    color: var(--accent-vivid);
 }
 
 .hero-subtitle {
@@ -255,6 +273,71 @@ a { color: inherit; text-decoration: none; }
     color: var(--ink-muted);
     text-align: right;
 }
+
+.mock-card-dots {
+    display: flex;
+    gap: 0.4rem;
+    margin-bottom: 1.5rem;
+}
+
+.mock-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+}
+
+.mock-dot-red { background: #e57373; }
+.mock-dot-yellow { background: #f0c05a; }
+.mock-dot-green { background: #81c995; }
+
+.mock-stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.75rem;
+    margin-bottom: 1.5rem;
+}
+
+.mock-stat {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 0.75rem;
+}
+
+.mock-stat-label {
+    font-size: 0.7rem;
+    color: var(--ink-muted);
+}
+
+.mock-stat-value {
+    font-family: var(--font-display);
+    font-size: 1.15rem;
+    color: var(--ink);
+}
+
+.mock-stat-delta {
+    font-size: 0.7rem;
+    font-weight: 500;
+}
+
+.mock-stat-delta-up { color: var(--danger); }
+.mock-stat-delta-good { color: var(--accent-vivid); }
+.mock-stat-delta-neutral { color: var(--ink-faint); }
+
+.mock-bars-alt { gap: 0.85rem; }
+
+.mock-bar-row-alt {
+    display: grid;
+    grid-template-columns: 60px 1fr;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.mock-bar-food { background: var(--accent-2); }
+.mock-bar-travel { background: #5b7fa6; }
+.mock-bar-bills { background: #8b5e83; }
 
 /* ------------------------------------------------------------------ */
 /* Buttons                                                             */
