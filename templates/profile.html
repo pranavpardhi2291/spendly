@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+
+{% block title %}Your Profile — Spendly{% endblock %}
+
+{% block head %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/profile.css') }}">
+{% endblock %}
+
+{% block content %}
+<section class="profile-section">
+    <div class="profile-container">
+
+        <div class="profile-card profile-header">
+            <div class="profile-avatar">{{ user.initials }}</div>
+            <div class="profile-info">
+                <h1 class="profile-name">{{ user.name }}</h1>
+                <p class="profile-email"><i data-lucide="mail"></i>{{ user.email }}</p>
+                <p class="profile-since"><i data-lucide="calendar"></i>Member since {{ user.member_since }}</p>
+            </div>
+        </div>
+
+        <div class="profile-card">
+            <h2 class="profile-section-title"><i data-lucide="layout-dashboard"></i>Overview</h2>
+            <div class="profile-stats">
+                {% for stat in stats %}
+                <div class="profile-stat">
+                    <span class="profile-stat-icon">
+                        <i data-lucide="{% if stat.label == 'Total Spent' %}indian-rupee{% elif stat.label == 'Transactions' %}list-ordered{% elif stat.label == 'Top Category' %}tag{% else %}circle{% endif %}"></i>
+                    </span>
+                    <span class="profile-stat-text">
+                        <span class="profile-stat-label">{{ stat.label }}</span>
+                        <span class="profile-stat-value">{{ stat.value }}</span>
+                    </span>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <div class="profile-card">
+            <h2 class="profile-section-title"><i data-lucide="receipt"></i>Recent Transactions</h2>
+            <div class="profile-table-wrapper">
+                <table class="profile-table">
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Description</th>
+                            <th>Category</th>
+                            <th>Amount</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for txn in transactions %}
+                        <tr>
+                            <td>{{ txn.date }}</td>
+                            <td>{{ txn.description }}</td>
+                            <td>
+                                <span class="category-badge category-badge-{{ txn.category|lower }}">
+                                    <i data-lucide="{% if txn.category == 'Food' %}utensils{% elif txn.category == 'Transport' %}car{% elif txn.category == 'Bills' %}file-text{% elif txn.category == 'Entertainment' %}clapperboard{% else %}tag{% endif %}"></i>
+                                    {{ txn.category }}
+                                </span>
+                            </td>
+                            <td class="profile-amount">{{ txn.amount }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="profile-card">
+            <h2 class="profile-section-title"><i data-lucide="pie-chart"></i>Category Breakdown</h2>
+            <div class="profile-bars">
+                {% for cat in categories %}
+                <div class="profile-bar-row">
+                    <span class="profile-bar-cat">
+                        <i data-lucide="{% if cat.name == 'Food' %}utensils{% elif cat.name == 'Transport' %}car{% elif cat.name == 'Bills' %}file-text{% elif cat.name == 'Entertainment' %}clapperboard{% else %}tag{% endif %}"></i>
+                        {{ cat.name }}
+                    </span>
+                    <div class="profile-bar-track">
+                        <div class="profile-bar profile-bar-{{ cat.name|lower }} profile-bar-w-{{ cat.percent }}"></div>
+                    </div>
+                    <span class="profile-bar-amt">{{ cat.amount }}</span>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+    </div>
+</section>
+{% endblock %}

@@ -71,6 +71,7 @@ def login():
 
     session.clear()
     session["user_id"] = user["id"]
+    session["username"] = user["name"]
     return redirect(url_for("profile"))
 
 
@@ -97,7 +98,34 @@ def logout():
 @app.route("/profile")
 @login_required
 def profile():
-    return "Profile page — coming in Step 4"
+    user = {
+        "name": "Demo User",
+        "email": "demo@spendly.com",
+        "initials": "DU",
+        "member_since": "March 2025",
+    }
+    stats = [
+        {"label": "Total Spent", "value": "₹7,630.00"},
+        {"label": "Transactions", "value": "24"},
+        {"label": "Top Category", "value": "Food"},
+    ]
+    transactions = [
+        {"date": "Jul 5, 2026", "description": "Grocery run at Big Bazaar", "category": "Food", "amount": "₹842.00"},
+        {"date": "Jul 4, 2026", "description": "Uber to airport", "category": "Transport", "amount": "₹560.00"},
+        {"date": "Jul 2, 2026", "description": "Electricity bill", "category": "Bills", "amount": "₹1,200.00"},
+        {"date": "Jul 1, 2026", "description": "Movie night", "category": "Entertainment", "amount": "₹450.00"},
+        {"date": "Jun 29, 2026", "description": "Weekly groceries", "category": "Food", "amount": "₹610.00"},
+    ]
+    categories = [
+        {"name": "Food", "amount": "₹3,200.00", "percent": 40},
+        {"name": "Transport", "amount": "₹1,850.00", "percent": 25},
+        {"name": "Bills", "amount": "₹1,600.00", "percent": 20},
+        {"name": "Entertainment", "amount": "₹980.00", "percent": 15},
+    ]
+    return render_template(
+        "profile.html", user=user, stats=stats,
+        transactions=transactions, categories=categories,
+    )
 
 
 @app.route("/expenses/add")
