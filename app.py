@@ -1,13 +1,41 @@
 import os
+from datetime import datetime
 from functools import wraps
 
 from flask import Flask, render_template, request, redirect, url_for, session
 from werkzeug.security import generate_password_hash, check_password_hash
 
-from database.db import init_db, seed_db, create_user, get_user_by_email
+from database.db import (
+    init_db, seed_db, create_user, get_user_by_email,
+    get_user_by_id, get_expenses_for_user, get_total_spent,
+    get_transaction_count, get_top_category, get_category_breakdown,
+)
 
 app = Flask(__name__)
 app.secret_key = os.environ.get("SECRET_KEY", "dev-secret-key-change-in-production")
+
+
+def _format_currency(amount):
+    return f"₹{amount:,.2f}"
+
+
+def _format_txn_date(date_str):
+    dt = datetime.strptime(date_str, "%Y-%m-%d")
+    return f"{dt.strftime('%b')} {dt.day}, {dt.year}"
+
+
+def _format_member_since(created_at):
+    dt = datetime.strptime(created_at, "%Y-%m-%d %H:%M:%S")
+    return dt.strftime("%B %Y")
+
+
+def _initials(name):
+    parts = name.split()
+    if not parts:
+        return "?"
+    if len(parts) == 1:
+        return parts[0][:2].upper()
+    return (parts[0][0] + parts[-1][0]).upper()
 
 
 def login_required(view_func):
@@ -98,30 +126,37 @@ def logout():
 @app.route("/profile")
 @login_required
 def profile():
+    user_row = get_user_by_id(session["user_id"])
+
     user = {
-        "name": "Demo User",
-        "email": "demo@spendly.com",
-        "initials": "DU",
-        "member_since": "March 2025",
+        "name": user_row["name"],
+        "email": user_row["email"],
+        "initials": _initials(user_row["name"]),
+        "member_since": _format_member_since(user_row["created_at"]),
     }
+
+    top_category = get_top_category(user_row["id"])
     stats = [
-        {"label": "Total Spent", "value": "₹7,630.00"},
-        {"label": "Transactions", "value": "24"},
-        {"label": "Top Category", "value": "Food"},
+        {"label": "Total Spent", "value": _format_currency(get_total_spent(user_row["id"]))},
+        {"label": "Transactions", "value": str(get_transaction_count(user_row["id"]))},
+        {"label": "Top Category", "value": top_category or "—"},
     ]
+
     transactions = [
-        {"date": "Jul 5, 2026", "description": "Grocery run at Big Bazaar", "category": "Food", "amount": "₹842.00"},
-        {"date": "Jul 4, 2026", "description": "Uber to airport", "category": "Transport", "amount": "₹560.00"},
-        {"date": "Jul 2, 2026", "description": "Electricity bill", "category": "Bills", "amount": "₹1,200.00"},
-        {"date": "Jul 1, 2026", "description": "Movie night", "category": "Entertainment", "amount": "₹450.00"},
-        {"date": "Jun 29, 2026", "description": "Weekly groceries", "category": "Food", "amount": "₹610.00"},
+        {
+            "date": _format_txn_date(row["date"]),
+            "description": row["description"] or "",
+            "category": row["category"],
+            "amount": _format_currency(row["amount"]),
+        }
+        for row in get_expenses_for_user(user_row["id"])
     ]
+
     categories = [
-        {"name": "Food", "amount": "₹3,200.00", "percent": 40},
-        {"name": "Transport", "amount": "₹1,850.00", "percent": 25},
-        {"name": "Bills", "amount": "₹1,600.00", "percent": 20},
-        {"name": "Entertainment", "amount": "₹980.00", "percent": 15},
+        {"name": item["category"], "amount": _format_currency(item["total"]), "percent": item["percent"]}
+        for item in get_category_breakdown(user_row["id"])
     ]
+
     return render_template(
         "profile.html", user=user, stats=stats,
         transactions=transactions, categories=categories,

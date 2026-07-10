@@ -102,3 +102,77 @@ def seed_db():
     )
     conn.commit()
     conn.close()
+
+
+def get_user_by_id(user_id):
+    conn = get_db()
+    user = conn.execute(
+        "SELECT * FROM users WHERE id = ?", (user_id,)
+    ).fetchone()
+    conn.close()
+    return user
+
+
+def get_expenses_for_user(user_id):
+    conn = get_db()
+    expenses = conn.execute(
+        "SELECT * FROM expenses WHERE user_id = ? ORDER BY date DESC, id DESC", (user_id,)
+    ).fetchall()
+    conn.close()
+    return expenses
+
+
+def get_total_spent(user_id):
+    conn = get_db()
+    row = conn.execute(
+        "SELECT COALESCE(SUM(amount), 0) AS total FROM expenses WHERE user_id = ?", (user_id,)
+    ).fetchone()
+    conn.close()
+    return row["total"]
+
+
+def get_transaction_count(user_id):
+    conn = get_db()
+    row = conn.execute(
+        "SELECT COUNT(*) AS count FROM expenses WHERE user_id = ?", (user_id,)
+    ).fetchone()
+    conn.close()
+    return row["count"]
+
+
+def get_top_category(user_id):
+    conn = get_db()
+    row = conn.execute("""
+        SELECT category, SUM(amount) AS total
+        FROM expenses
+        WHERE user_id = ?
+        GROUP BY category
+        ORDER BY total DESC
+        LIMIT 1
+    """, (user_id,)).fetchone()
+    conn.close()
+    return row["category"] if row else None
+
+
+def get_category_breakdown(user_id):
+    conn = get_db()
+    rows = conn.execute(
+        """
+        SELECT category, SUM(amount) AS total
+        FROM expenses
+        WHERE user_id = ?
+        GROUP BY category
+        ORDER BY total DESC
+        """,
+        (user_id,),
+    ).fetchall()
+    conn.close()
+    grand_total = sum(row["total"] for row in rows)
+    return [
+        {
+            "category": row["category"],
+            "total": row["total"],
+            "percent": round((row["total"] / grand_total) * 100) if grand_total else 0,
+        }
+        for row in rows
+    ]
