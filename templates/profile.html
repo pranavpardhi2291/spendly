@@ -77,7 +77,7 @@
                         {{ cat.name }}
                     </span>
                     <div class="profile-bar-track">
-                        <div class="profile-bar profile-bar-{{ cat.name|lower }} profile-bar-w-{{ cat.percent }}"></div>
+                        <div class="profile-bar profile-bar-{{ cat.name|lower }}" style="--bar-width: {{ cat.percent }}%;"></div>
                     </div>
                     <span class="profile-bar-amt">{{ cat.amount }}</span>
                 </div>
