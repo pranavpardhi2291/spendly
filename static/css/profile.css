@@ -342,6 +342,28 @@
     margin: -0.5rem -0.75rem;
 }
 
+.profile-card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 1.25rem;
+}
+
+.profile-card-header .profile-section-title {
+    margin-bottom: 0;
+}
+
+.btn-add-expense {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+}
+
+.btn-add-expense svg {
+    width: 16px;
+    height: 16px;
+}
+
 @media (max-width: 768px) {
     .profile-header {
         flex-direction: column;
