@@ -20,6 +20,7 @@
             </a>
             <div class="nav-links">
                 {% if session.user_id %}
+                <a href="{{ url_for('analytics') }}"{% if request.endpoint == 'analytics' %} class="nav-link-active"{% endif %}>Analytics</a>
                 <span class="nav-username">{{ session.username }}</span>
                 <a href="{{ url_for('logout') }}">Log out</a>
                 {% else %}
@@ -31,6 +32,15 @@
     </nav>
 
     <main class="main-content">
+        {% with messages = get_flashed_messages() %}
+            {% if messages %}
+            <div class="flash-messages">
+                {% for message in messages %}
+                <div class="flash-error">{{ message }}</div>
+                {% endfor %}
+            </div>
+            {% endif %}
+        {% endwith %}
         {% block content %}{% endblock %}
     </main>
 

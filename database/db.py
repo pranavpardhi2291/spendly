@@ -113,59 +113,70 @@ def get_user_by_id(user_id):
     return user
 
 
-def get_expenses_for_user(user_id):
+def _with_date_filter(query, params, date_from, date_to):
+    if date_from and date_to:
+        query += " AND date BETWEEN ? AND ?"
+        params.extend([date_from, date_to])
+    return query
+
+
+def get_expenses_for_user(user_id, date_from=None, date_to=None):
     conn = get_db()
-    expenses = conn.execute(
-        "SELECT * FROM expenses WHERE user_id = ? ORDER BY date DESC, id DESC", (user_id,)
-    ).fetchall()
+    params = [user_id]
+    query = _with_date_filter(
+        "SELECT * FROM expenses WHERE user_id = ?", params, date_from, date_to
+    )
+    query += " ORDER BY date DESC, id DESC"
+    expenses = conn.execute(query, params).fetchall()
     conn.close()
     return expenses
 
 
-def get_total_spent(user_id):
+def get_total_spent(user_id, date_from=None, date_to=None):
     conn = get_db()
-    row = conn.execute(
-        "SELECT COALESCE(SUM(amount), 0) AS total FROM expenses WHERE user_id = ?", (user_id,)
-    ).fetchone()
+    params = [user_id]
+    query = _with_date_filter(
+        "SELECT COALESCE(SUM(amount), 0) AS total FROM expenses WHERE user_id = ?",
+        params, date_from, date_to,
+    )
+    row = conn.execute(query, params).fetchone()
     conn.close()
     return row["total"]
 
 
-def get_transaction_count(user_id):
+def get_transaction_count(user_id, date_from=None, date_to=None):
     conn = get_db()
-    row = conn.execute(
-        "SELECT COUNT(*) AS count FROM expenses WHERE user_id = ?", (user_id,)
-    ).fetchone()
+    params = [user_id]
+    query = _with_date_filter(
+        "SELECT COUNT(*) AS count FROM expenses WHERE user_id = ?", params, date_from, date_to
+    )
+    row = conn.execute(query, params).fetchone()
     conn.close()
     return row["count"]
 
 
-def get_top_category(user_id):
+def get_top_category(user_id, date_from=None, date_to=None):
     conn = get_db()
-    row = conn.execute("""
-        SELECT category, SUM(amount) AS total
-        FROM expenses
-        WHERE user_id = ?
-        GROUP BY category
-        ORDER BY total DESC
-        LIMIT 1
-    """, (user_id,)).fetchone()
+    params = [user_id]
+    query = _with_date_filter(
+        "SELECT category, SUM(amount) AS total FROM expenses WHERE user_id = ?",
+        params, date_from, date_to,
+    )
+    query += " GROUP BY category ORDER BY total DESC LIMIT 1"
+    row = conn.execute(query, params).fetchone()
     conn.close()
     return row["category"] if row else None
 
 
-def get_category_breakdown(user_id):
+def get_category_breakdown(user_id, date_from=None, date_to=None):
     conn = get_db()
-    rows = conn.execute(
-        """
-        SELECT category, SUM(amount) AS total
-        FROM expenses
-        WHERE user_id = ?
-        GROUP BY category
-        ORDER BY total DESC
-        """,
-        (user_id,),
-    ).fetchall()
+    params = [user_id]
+    query = _with_date_filter(
+        "SELECT category, SUM(amount) AS total FROM expenses WHERE user_id = ?",
+        params, date_from, date_to,
+    )
+    query += " GROUP BY category ORDER BY total DESC"
+    rows = conn.execute(query, params).fetchall()
     conn.close()
     grand_total = sum(row["total"] for row in rows)
     return [
