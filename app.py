@@ -1,3 +1,4 @@
+import math
 import os
 from datetime import datetime, date
 from functools import wraps
@@ -9,7 +10,9 @@ from database.db import (
     init_db, seed_db, create_user, get_user_by_email,
     get_user_by_id, get_expenses_for_user, get_total_spent,
     get_transaction_count, get_top_category, get_category_breakdown,
+    CATEGORIES,
 )
+from database.queries import insert_expense
 
 app = Flask(__name__)
 app.secret_key = os.environ.get("SECRET_KEY", "dev-secret-key-change-in-production")
@@ -45,6 +48,19 @@ def _parse_date(value):
         return datetime.strptime(value, "%Y-%m-%d").date()
     except ValueError:
         return None
+
+
+def _parse_amount(value):
+    try:
+        amount = float(value)
+    except ValueError:
+        return None
+    if not math.isfinite(amount) or amount <= 0:
+        return None
+    return amount
+
+
+DESCRIPTION_MAX_LENGTH = 200
 
 
 def _months_ago(base, months):
@@ -232,10 +248,40 @@ def analytics():
     return render_template("analytics.html")
 
 
-@app.route("/expenses/add")
+@app.route("/expenses/add", methods=["GET", "POST"])
 @login_required
 def add_expense():
-    return "Add expense — coming in Step 7"
+    if request.method == "GET":
+        return render_template(
+            "add_expense.html", categories=CATEGORIES,
+            today=date.today().isoformat(),
+        )
+
+    amount_raw = request.form.get("amount", "").strip()
+    category = request.form.get("category", "").strip()
+    date_raw = request.form.get("date", "").strip()
+    description = request.form.get("description", "").strip()
+
+    amount = _parse_amount(amount_raw)
+    expense_date = _parse_date(date_raw)
+
+    error = None
+    if not amount_raw or not category or not date_raw:
+        error = "Amount, category, and date are required."
+    elif amount is None:
+        error = "Amount must be a valid number greater than zero."
+    elif category not in CATEGORIES:
+        error = "Please select a valid category."
+    elif expense_date is None:
+        error = "Please enter a valid date."
+    elif len(description) > DESCRIPTION_MAX_LENGTH:
+        error = f"Description must be {DESCRIPTION_MAX_LENGTH} characters or fewer."
+
+    if error:
+        return render_template("add_expense.html", categories=CATEGORIES, error=error)
+
+    insert_expense(session["user_id"], amount, category, expense_date.isoformat(), description or None)
+    return redirect(url_for("profile"))
 
 
 @app.route("/expenses/<int:id>/edit")

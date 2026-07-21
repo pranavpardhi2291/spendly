@@ -60,7 +60,12 @@
         </div>
 
         <div class="profile-card">
-            <h2 class="profile-section-title"><i data-lucide="receipt"></i>Recent Transactions</h2>
+            <div class="profile-card-header">
+                <h2 class="profile-section-title"><i data-lucide="receipt"></i>Recent Transactions</h2>
+                <a href="{{ url_for('add_expense') }}" class="btn-primary btn-add-expense">
+                    <i data-lucide="plus"></i>Add Expense
+                </a>
+            </div>
             <div class="profile-table-wrapper">
                 <table class="profile-table">
                     <thead>
