@@ -1,0 +1,125 @@
+/* ------------------------------------------------------------------ */
+/* Analytics — coming soon page                                       */
+/* ------------------------------------------------------------------ */
+
+.analytics-section {
+    min-height: calc(100vh - 60px - 100px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 3rem 2rem;
+}
+
+.analytics-card {
+    position: relative;
+    overflow: hidden;
+    background: var(--paper-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-sm);
+    padding: 3.5rem 3rem;
+    max-width: 460px;
+    width: 100%;
+    text-align: center;
+}
+
+.analytics-card::before,
+.analytics-card::after {
+    content: "";
+    position: absolute;
+    width: 160px;
+    height: 160px;
+    border-radius: 50%;
+    background: var(--accent-light);
+    opacity: 0.6;
+}
+
+.analytics-card::before {
+    top: -70px;
+    left: -70px;
+}
+
+.analytics-card::after {
+    bottom: -70px;
+    right: -70px;
+}
+
+.analytics-icon {
+    position: relative;
+    z-index: 1;
+    width: 84px;
+    height: 84px;
+    margin: 0 auto 1.75rem;
+    background: var(--accent);
+    border-radius: var(--radius-lg);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 10px 30px rgba(26, 71, 42, 0.25);
+}
+
+.analytics-icon i {
+    width: 38px;
+    height: 38px;
+    color: var(--paper-card);
+    stroke-width: 1.75;
+}
+
+.analytics-badge {
+    position: relative;
+    z-index: 1;
+    display: inline-block;
+    background: var(--accent);
+    color: var(--paper-card);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 0.4rem 1.1rem;
+    border-radius: 999px;
+    margin-bottom: 1.5rem;
+}
+
+.analytics-title {
+    position: relative;
+    z-index: 1;
+    font-family: var(--font-body);
+    font-weight: 700;
+    font-size: 1.75rem;
+    color: var(--ink);
+    margin-bottom: 1rem;
+}
+
+.analytics-subtitle {
+    position: relative;
+    z-index: 1;
+    font-size: 0.95rem;
+    color: var(--ink-muted);
+    line-height: 1.7;
+    max-width: 360px;
+    margin: 0 auto 2rem;
+}
+
+.analytics-dots {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    justify-content: center;
+    gap: 0.5rem;
+    margin-bottom: 1rem;
+}
+
+.analytics-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--accent);
+    opacity: 0.55;
+}
+
+.analytics-footer-text {
+    position: relative;
+    z-index: 1;
+    font-size: 0.85rem;
+    color: var(--ink-faint);
+}

@@ -19,6 +19,29 @@
             </div>
         </div>
 
+        <div class="profile-card profile-filter-bar">
+            <div class="filter-presets">
+                <a href="{{ url_for('profile') }}"
+                   class="filter-preset{% if active_preset == 'all' %} filter-preset-active{% endif %}">All Time</a>
+                <a href="{{ url_for('profile', date_from=presets.month.date_from, date_to=presets.month.date_to) }}"
+                   class="filter-preset{% if active_preset == 'month' %} filter-preset-active{% endif %}">This Month</a>
+                <a href="{{ url_for('profile', date_from=presets.three_months.date_from, date_to=presets.three_months.date_to) }}"
+                   class="filter-preset{% if active_preset == 'three_months' %} filter-preset-active{% endif %}">Last 3 Months</a>
+                <a href="{{ url_for('profile', date_from=presets.six_months.date_from, date_to=presets.six_months.date_to) }}"
+                   class="filter-preset{% if active_preset == 'six_months' %} filter-preset-active{% endif %}">Last 6 Months</a>
+            </div>
+            <form class="filter-custom-range{% if active_preset == 'custom' %} filter-custom-active{% endif %}"
+                  method="get" action="{{ url_for('profile') }}">
+                <label class="filter-date-label" for="date_from">From
+                    <input type="date" id="date_from" name="date_from" value="{{ filter_date_from }}">
+                </label>
+                <label class="filter-date-label" for="date_to">To
+                    <input type="date" id="date_to" name="date_to" value="{{ filter_date_to }}">
+                </label>
+                <button type="submit" class="filter-apply-btn">Apply</button>
+            </form>
+        </div>
+
         <div class="profile-card">
             <h2 class="profile-section-title"><i data-lucide="layout-dashboard"></i>Overview</h2>
             <div class="profile-stats">

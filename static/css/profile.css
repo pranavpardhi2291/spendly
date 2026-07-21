@@ -256,6 +256,92 @@
     font-variant-numeric: tabular-nums;
 }
 
+.profile-filter-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+}
+
+.filter-presets {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.filter-preset {
+    padding: 0.45rem 0.9rem;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    font-size: 0.85rem;
+    font-weight: 500;
+    color: var(--ink-soft);
+    text-decoration: none;
+    transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.filter-preset:hover {
+    background: var(--paper-warm);
+}
+
+.filter-preset-active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--paper);
+}
+
+.filter-custom-range {
+    display: flex;
+    align-items: flex-end;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+}
+
+.filter-date-label {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+    font-size: 0.75rem;
+    color: var(--ink-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+}
+
+.filter-date-label input[type="date"] {
+    font-family: var(--font-body);
+    font-size: 0.85rem;
+    color: var(--ink);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 0.45rem 0.6rem;
+    background: var(--paper-card);
+}
+
+.filter-apply-btn {
+    padding: 0.5rem 1.1rem;
+    border: 1px solid var(--accent);
+    border-radius: var(--radius-sm);
+    background: var(--accent);
+    color: var(--paper);
+    font-family: var(--font-body);
+    font-size: 0.85rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: opacity 0.15s ease;
+}
+
+.filter-apply-btn:hover {
+    opacity: 0.88;
+}
+
+.filter-custom-active {
+    background: var(--accent-light);
+    border-radius: var(--radius-md);
+    padding: 0.5rem 0.75rem;
+    margin: -0.5rem -0.75rem;
+}
+
 @media (max-width: 768px) {
     .profile-header {
         flex-direction: column;
@@ -273,5 +359,18 @@
     .profile-bar-row {
         grid-template-columns: 96px 1fr 70px;
         gap: 0.5rem;
+    }
+
+    .profile-filter-bar {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .filter-custom-range {
+        width: 100%;
+    }
+
+    .filter-date-label {
+        flex: 1;
     }
 }
